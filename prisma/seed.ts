@@ -40,7 +40,7 @@ async function main() {
           latitude: loc.latitude,
           longitude: loc.longitude,
           boardOrder: loc.boardOrder,
-          landmarkImageUrl: commonsLandmarkImageUrl(loc.commonsFile),
+          landmarkImageUrl: loc.commonsFile ? commonsLandmarkImageUrl(loc.commonsFile) : null,
         },
       });
     }
