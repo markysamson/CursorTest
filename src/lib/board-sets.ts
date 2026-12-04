@@ -48,7 +48,7 @@ export const BOARD_SET_CONFIG: Record<
     startingBalance: 900,
     geofenceRadiusM: 50,
     suggestedDuration: "~1 hour",
-    stopCount: 9,
+    stopCount: 10,
   },
 };
 

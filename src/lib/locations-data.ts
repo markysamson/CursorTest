@@ -6,8 +6,12 @@ export type LocationDefinition = {
   latitude: number;
   longitude: number;
   boardOrder: number;
-  /** Wikimedia Commons file name (resolved to a URL when seeding). */
-  commonsFile: string;
+  /**
+   * Wikimedia Commons file name (resolved to a URL when seeding).
+   * Omitted when the live board has an uploaded photo or no photo; those files
+   * live on the server and are not in this repo.
+   */
+  commonsFile?: string;
 };
 
 export const LONDON_LOCATIONS: LocationDefinition[] = [
@@ -36,19 +40,19 @@ export const LONDON_LOCATIONS: LocationDefinition[] = [
 ];
 
 export const CITY_OF_LONDON_LOCATIONS: LocationDefinition[] = [
-  { name: "Barbican Centre", colorGroup: "brown", price: 80, latitude: 51.5183, longitude: -0.0882, boardOrder: 1, commonsFile: "Barbican_Lakeside_on_a_summer_evening.jpg" },
-  { name: "Liverpool Street Station", colorGroup: "brown", price: 80, latitude: 51.5154, longitude: -0.0822, boardOrder: 2, commonsFile: "Liverpool_Street_Station_South_Entrance_(Southeast_View_-_01).jpg" },
-  { name: "Spitalfields Market", colorGroup: "light-blue", price: 100, latitude: 51.5165, longitude: -0.0795, boardOrder: 3, commonsFile: "Old_Spitalfields_Market_Panorama,_London,_UK_-_Diliff.jpg" },
-  { name: "Leadenhall Market", colorGroup: "light-blue", price: 100, latitude: 51.513, longitude: -0.0815, boardOrder: 4, commonsFile: "Leadenhall_Market_In_London_-_Feb_2006.jpg" },
-  { name: "The Gherkin", colorGroup: "light-blue", price: 120, latitude: 51.516, longitude: -0.084, boardOrder: 5, commonsFile: "30_St_Mary_Axe,_'Gherkin'.JPG" },
-  { name: "Lloyd's Building", colorGroup: "pink", price: 140, latitude: 51.5127, longitude: -0.078, boardOrder: 6, commonsFile: "Lloyds_building_taken_2011.jpg" },
-  { name: "The Monument", colorGroup: "pink", price: 160, latitude: 51.5145, longitude: -0.0803, boardOrder: 7, commonsFile: "The_Monument_to_the_Great_Fire_of_London.JPG" },
-  { name: "Bank of England", colorGroup: "pink", price: 140, latitude: 51.5136, longitude: -0.0843, boardOrder: 8, commonsFile: "Bank-of-England.jpg" },
-  { name: "Tower of London", colorGroup: "orange", price: 180, latitude: 51.5118, longitude: -0.0788, boardOrder: 9, commonsFile: "Tower_of_London_from_the_Shard_(8515883950).jpg" },
-  { name: "St Paul's Cathedral", colorGroup: "orange", price: 180, latitude: 51.514, longitude: -0.0865, boardOrder: 10, commonsFile: "St_Pauls_aerial_(cropped).jpg" },
-  { name: "Mansion House", colorGroup: "orange", price: 200, latitude: 51.511, longitude: -0.0865, boardOrder: 11, commonsFile: "Mansion_House,_London.jpg" },
-  { name: "Guildhall", colorGroup: "red", price: 220, latitude: 51.5133, longitude: -0.0907, boardOrder: 12, commonsFile: "Guildhall,_London.jpg" },
-  { name: "Wren's St Stephen Walbrook", colorGroup: "red", price: 240, latitude: 51.5113, longitude: -0.09, boardOrder: 13, commonsFile: "St_Stephen_Walbrook_20130324_033.jpg" },
+  { name: "Barbican Centre", colorGroup: "brown", price: 80, latitude: 51.52026, longitude: -0.092547, boardOrder: 1 },
+  { name: "Liverpool Street Station", colorGroup: "brown", price: 80, latitude: 51.517369, longitude: -0.082161, boardOrder: 2, commonsFile: "Liverpool_Street_Station_South_Entrance_(Southeast_View_-_01).jpg" },
+  { name: "Spitalfields Market", colorGroup: "light-blue", price: 100, latitude: 51.519786, longitude: -0.076818, boardOrder: 3, commonsFile: "Old Spitalfields Market (5) 2024-12-21.jpg" },
+  { name: "Leadenhall Market", colorGroup: "light-blue", price: 100, latitude: 51.512468, longitude: -0.083642, boardOrder: 4, commonsFile: "Leadenhall_Market_In_London_-_Feb_2006.jpg" },
+  { name: "The Gherkin", colorGroup: "light-blue", price: 120, latitude: 51.514351, longitude: -0.080327, boardOrder: 5, commonsFile: "30_St_Mary_Axe,_'Gherkin'.JPG" },
+  { name: "Lloyd's Building", colorGroup: "pink", price: 140, latitude: 51.513043, longitude: -0.082397, boardOrder: 6, commonsFile: "Lloyds_building_taken_2011.jpg" },
+  { name: "The Monument", colorGroup: "pink", price: 160, latitude: 51.510078, longitude: -0.086045, boardOrder: 7, commonsFile: "The_Monument_to_the_Great_Fire_of_London.JPG" },
+  { name: "Bank of England", colorGroup: "pink", price: 140, latitude: 51.513797, longitude: -0.08862, boardOrder: 8, commonsFile: "Bank-of-England.jpg" },
+  { name: "Tower of London", colorGroup: "orange", price: 180, latitude: 51.508175, longitude: -0.076185, boardOrder: 9, commonsFile: "Tower_of_London_from_the_Shard_(8515883950).jpg" },
+  { name: "St Paul's Cathedral", colorGroup: "red", price: 180, latitude: 51.513804, longitude: -0.097632, boardOrder: 10, commonsFile: "St_Pauls_aerial_(cropped).jpg" },
+  { name: "Golden Hinde", colorGroup: "orange", price: 200, latitude: 51.506887, longitude: -0.090325, boardOrder: 11, commonsFile: "Golden Hinde in March 2011 02.jpg" },
+  { name: "Guildhall", colorGroup: "red", price: 220, latitude: 51.515493, longitude: -0.091989, boardOrder: 12, commonsFile: "Guildhall,_London.jpg" },
+  { name: "The Globe Theatre", colorGroup: "yellow", price: 240, latitude: 51.508121, longitude: -0.097186, boardOrder: 13, commonsFile: "The Globe Theatre, in London, in 2011.jpg" },
   { name: "Millennium Bridge", colorGroup: "yellow", price: 280, latitude: 51.5102, longitude: -0.0984, boardOrder: 14, commonsFile: "Millenium_bridge_2015.jpg" },
 ];
 
@@ -69,89 +73,18 @@ export const SAFFRON_WALDEN_LOCATIONS: LocationDefinition[] = [
   { name: "Audley End Railway Station", colorGroup: "yellow", price: 280, latitude: 52.0255, longitude: 0.2468, boardOrder: 14, commonsFile: "Audley_End_station_front.jpg" },
 ];
 
-/** Wendens Ambo village — ~1 hour on foot; all stops within the village (≤ ~600 m). */
+/** Wendens Ambo loop, copied from the live board (10 stops). */
 export const WENDENS_AMBO_LOCATIONS: LocationDefinition[] = [
-  {
-    name: "Audley End Railway Station",
-    colorGroup: "brown",
-    price: 60,
-    latitude: 52.00457,
-    longitude: 0.20762,
-    boardOrder: 1,
-    commonsFile: "Audley End Station - geograph.org.uk - 6505868.jpg",
-  },
-  {
-    name: "Railway Cottages",
-    colorGroup: "brown",
-    price: 60,
-    latitude: 52.00603,
-    longitude: 0.20738,
-    boardOrder: 2,
-    commonsFile: "B1039, Wendens Ambo - geograph.org.uk - 5534310.jpg",
-  },
-  {
-    name: "Wendens Ambo Village Hall",
-    colorGroup: "light-blue",
-    price: 80,
-    latitude: 52.00607,
-    longitude: 0.20284,
-    boardOrder: 3,
-    commonsFile: "Wenden Garage, Wendens Ambo - geograph.org.uk - 5588427.jpg",
-  },
-  {
-    name: "The Bell",
-    colorGroup: "light-blue",
-    price: 80,
-    latitude: 52.00516,
-    longitude: 0.20027,
-    boardOrder: 4,
-    commonsFile: "The Bell Public House - geograph.org.uk - 2380611.jpg",
-  },
-  {
-    name: "Royston Road",
-    colorGroup: "pink",
-    price: 100,
-    latitude: 52.00498,
-    longitude: 0.20135,
-    boardOrder: 5,
-    commonsFile: "B1039, Wendens Ambo - geograph.org.uk - 5534310.jpg",
-  },
-  {
-    name: "Duck Street",
-    colorGroup: "pink",
-    price: 100,
-    latitude: 52.00295,
-    longitude: 0.19963,
-    boardOrder: 6,
-    commonsFile: "Wendens Ambo, Church path and St. Mary's Church - geograph.org.uk - 7403703.jpg",
-  },
-  {
-    name: "St Mary's Church, Wendens Ambo",
-    colorGroup: "orange",
-    price: 120,
-    latitude: 52.00533,
-    longitude: 0.20272,
-    boardOrder: 7,
-    commonsFile: "Wendens Ambo, St. Mary's Church, Western aspect - geograph.org.uk - 7403711.jpg",
-  },
-  {
-    name: "Church Path",
-    colorGroup: "red",
-    price: 140,
-    latitude: 52.00537,
-    longitude: 0.20214,
-    boardOrder: 8,
-    commonsFile: "Wendens Ambo, Church path and St. Mary's Church - geograph.org.uk - 7403703.jpg",
-  },
-  {
-    name: "Rookery Cottage",
-    colorGroup: "green",
-    price: 100,
-    latitude: 52.00068,
-    longitude: 0.20274,
-    boardOrder: 9,
-    commonsFile: "Wendens Ambo, Church path and St. Mary's Church - geograph.org.uk - 7403703.jpg",
-  },
+  { name: "Audley End Railway Station", colorGroup: "red", price: 60, latitude: 52.00457, longitude: 0.20762, boardOrder: 1, commonsFile: "Audley End Station - geograph.org.uk - 6505868.jpg" },
+  { name: "Railway Cottages", colorGroup: "brown", price: 60, latitude: 52.00603, longitude: 0.20738, boardOrder: 2 },
+  { name: "Wendens Ambo Village Hall", colorGroup: "light-blue", price: 80, latitude: 52.00607, longitude: 0.20284, boardOrder: 3, commonsFile: "Wenden Garage, Wendens Ambo - geograph.org.uk - 5588427.jpg" },
+  { name: "The Bell", colorGroup: "light-blue", price: 80, latitude: 52.00516, longitude: 0.20027, boardOrder: 4 },
+  { name: "Level Crossing", colorGroup: "pink", price: 100, latitude: 52.000683, longitude: 0.209062, boardOrder: 5 },
+  { name: "Duck Street", colorGroup: "pink", price: 100, latitude: 52.00295, longitude: 0.19963, boardOrder: 6 },
+  { name: "St Mary's Church, Wendens Ambo", colorGroup: "orange", price: 120, latitude: 52.00533, longitude: 0.20272, boardOrder: 7, commonsFile: "Wendens Ambo, St. Mary's Church, Western aspect - geograph.org.uk - 7403711.jpg" },
+  { name: "The Viaduct", colorGroup: "red", price: 140, latitude: 52.002968, longitude: 0.207764, boardOrder: 8 },
+  { name: "Motorway Bridge", colorGroup: "green", price: 100, latitude: 51.999547, longitude: 0.194964, boardOrder: 9 },
+  { name: "The Old Forge", colorGroup: "brown", price: 100, latitude: 52.004395, longitude: 0.211948, boardOrder: 10 },
 ];
 
 export const COLOR_GROUP_STYLES: Record<string, { bg: string; border: string; label: string }> = {
