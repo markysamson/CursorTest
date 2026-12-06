@@ -30,6 +30,21 @@ export default async function RulesPage() {
         </div>
 
         <div>
+          <h2 className="text-lg font-bold">Getting around</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>
+              You can walk, or take <strong>public transport</strong> between properties: buses, trains and
+              the Tube.
+            </li>
+            <li>Taxis, ride-hailing and private cars are not allowed.</li>
+            <li>
+              The run keeps going while you travel, so plan your route. A check-in still needs your team at
+              the property, with the GPS match and the team selfie.
+            </li>
+          </ul>
+        </div>
+
+        <div>
           <h2 className="text-lg font-bold">Landmarks &amp; photos</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Each property is a real landmark, not a street name.</li>
