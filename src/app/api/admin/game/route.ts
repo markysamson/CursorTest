@@ -30,6 +30,7 @@ const patchSchema = z.object({
 const createSchema = z.object({
   boardSet: z.enum(BOARD_SET_IDS).optional(),
   name: z.string().min(2).max(80).optional(),
+  startingBalance: z.number().int().min(100).max(100000).optional(),
 });
 
 async function getLatestGame() {
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
         name: parsed.data.name ?? `${cfg.label} Monopoly Run`,
         boardSet,
         status: "SETUP",
-        startingBalance: cfg.startingBalance,
+        startingBalance: parsed.data.startingBalance ?? cfg.startingBalance,
         geofenceRadiusM: cfg.geofenceRadiusM,
         showTeamMap: true,
       },
@@ -140,6 +141,17 @@ export async function PATCH(request: Request) {
 
   const data = { ...parsed.data };
 
+  if (
+    data.startingBalance != null &&
+    data.startingBalance !== game.startingBalance &&
+    game.status !== "SETUP"
+  ) {
+    return NextResponse.json(
+      { error: "The starting budget can only be changed before the run starts." },
+      { status: 409 },
+    );
+  }
+
   if (data.boardSet != null && data.boardSet !== game.boardSet) {
     if (game.status !== "SETUP") {
       return NextResponse.json(
@@ -162,7 +174,12 @@ export async function PATCH(request: Request) {
     }
     await prisma.team.updateMany({
       where: { gameId: game.id },
-      data: { balance: cfg.startingBalance },
+      data: { balance: data.startingBalance },
+    });
+  } else if (data.startingBalance != null && data.startingBalance !== game.startingBalance) {
+    await prisma.team.updateMany({
+      where: { gameId: game.id },
+      data: { balance: data.startingBalance },
     });
   }
 

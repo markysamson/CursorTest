@@ -1,6 +1,7 @@
 import { getAdminSession } from "@/lib/auth";
 import { normalizeBoardSet } from "@/lib/board-sets";
 import { prisma } from "@/lib/db";
+import { missedVisitPenalty } from "@/lib/property-economics";
 import { prismaSchemaHelpMessage } from "@/lib/prisma-schema-health";
 import { NextResponse } from "next/server";
 
@@ -85,15 +86,36 @@ export async function GET() {
         .filter((t) => t.lastLatitude == null || t.lastLongitude == null)
         .map((t) => ({ id: t.id, name: t.name, leaderName: t.leaderName })) ?? [];
 
+    const visitedPairs = game
+      ? await prisma.visit.findMany({
+          where: { gameId: game.id },
+          select: { teamId: true, locationId: true },
+        })
+      : [];
+    const visitedByTeam = new Map<string, Set<string>>();
+    for (const v of visitedPairs) {
+      const set = visitedByTeam.get(v.teamId) ?? new Set<string>();
+      set.add(v.locationId);
+      visitedByTeam.set(v.teamId, set);
+    }
+
     const leaderboard =
       game?.teams
-        .map((t) => ({
-          id: t.id,
-          name: t.name,
-          leaderName: t.leaderName,
-          balance: t.balance,
-          propertiesOwned: game.ownerships.filter((o) => o.teamId === t.id).length,
-        }))
+        .map((t) => {
+          const visited = visitedByTeam.get(t.id);
+          const missed = locations.filter((loc) => !visited?.has(loc.id));
+          const endPenalty = missed.reduce((sum, loc) => sum + missedVisitPenalty(loc.rent), 0);
+          return {
+            id: t.id,
+            name: t.name,
+            leaderName: t.leaderName,
+            balance: t.balance,
+            propertiesOwned: game.ownerships.filter((o) => o.teamId === t.id).length,
+            unvisitedCount: missed.length,
+            endPenalty,
+            projectedBalance: t.balance - endPenalty,
+          };
+        })
         .sort((a, b) => b.balance - a.balance) ?? [];
 
     const chanceRows = game

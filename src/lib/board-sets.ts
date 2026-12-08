@@ -29,7 +29,7 @@ export const BOARD_SET_CONFIG: Record<
   CITY_OF_LONDON: {
     label: "City of London",
     subtitle: "Compact board around Liverpool Street",
-    startingBalance: 1200,
+    startingBalance: 1500,
     geofenceRadiusM: 65,
     suggestedDuration: "2–3 hours",
     stopCount: 14,

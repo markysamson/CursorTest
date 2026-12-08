@@ -46,13 +46,29 @@ type Dashboard = {
     ownerships: Ownership[];
     visits: Visit[];
   }) | null;
-  leaderboard: (Team & { propertiesOwned: number })[];
+  leaderboard: (Team & {
+    propertiesOwned: number;
+    unvisitedCount: number;
+    endPenalty: number;
+    projectedBalance: number;
+  })[];
   mapProperties: MapPropertyMarker[];
   mapTeams: MapTeamMarker[];
   teamsWithoutLocation: { id: string; name: string; leaderName: string }[];
   boardStopCounts?: Partial<Record<BoardSetId, number>>;
   chanceCards?: AdminChanceCard[];
 };
+
+function formatMoney(amount: number) {
+  return amount < 0 ? `-£${Math.abs(amount)}` : `£${amount}`;
+}
+
+function parseBudget(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+  const n = Number(trimmed);
+  return Number.isInteger(n) && n >= 100 && n <= 100000 ? n : Number.NaN;
+}
 
 function randomPin() {
   const [n] = crypto.getRandomValues(new Uint32Array(1));
@@ -69,6 +85,8 @@ export default function AdminDashboardPage() {
   const [propertyTeamId, setPropertyTeamId] = useState<string>("ALL");
   const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   const [newGameBoard, setNewGameBoard] = useState<BoardSetId>("LONDON_FULL");
+  const [newGameBudget, setNewGameBudget] = useState("");
+  const [budgetInput, setBudgetInput] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/dashboard");
@@ -126,11 +144,19 @@ export default function AdminDashboardPage() {
     if (!confirm("Start a fresh game? Final scores for this run stay in the history below.")) {
       return;
     }
+    const budget = parseBudget(newGameBudget);
+    if (Number.isNaN(budget)) {
+      alert("Starting budget must be a whole number between £100 and £100,000, or blank for the board default.");
+      return;
+    }
     setBusy(true);
     const res = await fetch("/api/admin/game", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ boardSet: newGameBoard }),
+      body: JSON.stringify({
+        boardSet: newGameBoard,
+        ...(budget != null ? { startingBalance: budget } : {}),
+      }),
     });
     setBusy(false);
     if (!res.ok) {
@@ -138,10 +164,29 @@ export default function AdminDashboardPage() {
       alert(j.error ?? "Could not create game");
       return;
     }
+    setNewGameBudget("");
+    load();
+  }
+
+  async function saveBudget(value: number) {
+    setBusy(true);
+    const res = await fetch("/api/admin/game", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ startingBalance: value }),
+    });
+    setBusy(false);
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      alert(j.error ?? "Could not change the starting budget");
+      return;
+    }
+    setBudgetInput(null);
     load();
   }
 
   async function setBoardSet(boardSet: BoardSetId) {
+    setBudgetInput(null);
     const res = await fetch("/api/admin/game", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -319,6 +364,26 @@ export default function AdminDashboardPage() {
               );
             })}
           </div>
+          <div className="mt-4 max-w-sm">
+            <label htmlFor="new-game-budget" className="block text-xs font-semibold text-cloudera-navy">
+              Starting budget per team (optional)
+            </label>
+            <input
+              id="new-game-budget"
+              type="number"
+              inputMode="numeric"
+              min={100}
+              max={100000}
+              step={50}
+              placeholder={`£${BOARD_SET_CONFIG[newGameBoard].startingBalance} (board default)`}
+              value={newGameBudget}
+              onChange={(e) => setNewGameBudget(e.target.value)}
+              className="input-field mt-1 w-full py-2 text-sm"
+            />
+            <p className="mt-1 text-xs font-medium text-cloudera-gray">
+              Leave blank to use the board default of £{BOARD_SET_CONFIG[newGameBoard].startingBalance}.
+            </p>
+          </div>
           <button
             type="button"
             disabled={busy}
@@ -360,6 +425,57 @@ export default function AdminDashboardPage() {
                 </button>
               );
             })}
+          </div>
+          <div className="mt-5 border-t border-cloudera-border pt-4">
+            <label htmlFor="starting-budget" className="block text-sm font-bold text-cloudera-navy">
+              Starting budget per team
+            </label>
+            <p className="mt-1 text-xs font-medium text-cloudera-gray">
+              {boardCfg.label} defaults to £{boardCfg.startingBalance}. Set a different amount to override it
+              for this run. It applies to every team, including any you add later, and can&apos;t be changed
+              once the run starts.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <div className="flex w-36 items-center gap-2">
+                <span className="text-sm font-semibold text-cloudera-navy">£</span>
+                <input
+                  id="starting-budget"
+                  type="number"
+                  inputMode="numeric"
+                  min={100}
+                  max={100000}
+                  step={50}
+                  value={budgetInput ?? String(game.startingBalance)}
+                  onChange={(e) => setBudgetInput(e.target.value)}
+                  className="input-field min-w-0 flex-1 py-2 text-sm"
+                />
+              </div>
+              <button
+                type="button"
+                disabled={busy || budgetInput == null}
+                onClick={() => {
+                  const value = parseBudget(budgetInput ?? "");
+                  if (value == null || Number.isNaN(value)) {
+                    alert("Enter a whole number between £100 and £100,000.");
+                    return;
+                  }
+                  void saveBudget(value);
+                }}
+                className="btn-primary rounded-xl px-4 py-2 text-sm disabled:opacity-50"
+              >
+                Save budget
+              </button>
+              {game.startingBalance !== boardCfg.startingBalance && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void saveBudget(boardCfg.startingBalance)}
+                  className="btn-secondary rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                >
+                  Reset to £{boardCfg.startingBalance}
+                </button>
+              )}
+            </div>
           </div>
         </section>
       )}
@@ -484,7 +600,17 @@ export default function AdminDashboardPage() {
           <h2 className="text-lg font-bold text-cloudera-navy">
             {game.status === "FINISHED" ? "Final scores" : "Live leaderboard"}
           </h2>
-          <ol className="mt-4 space-y-2">
+          {game.status !== "FINISHED" && (
+            <p className="mt-1 text-xs font-medium text-cloudera-gray">
+              &quot;If ended now&quot; is the kitty after the missed-visit penalty (1.5× rent) for every
+              property a team hasn&apos;t visited or passed.
+            </p>
+          )}
+          <div className="mt-4 flex justify-end gap-4 px-4 text-[11px] font-bold uppercase tracking-wide text-cloudera-gray">
+            <span className="w-20 text-right">{game.status === "FINISHED" ? "Final" : "Now"}</span>
+            {game.status !== "FINISHED" && <span className="w-24 text-right">If ended now</span>}
+          </div>
+          <ol className="mt-1 space-y-2">
             {leaderboard.map((t, i) => (
               <li
                 key={t.id}
@@ -501,7 +627,27 @@ export default function AdminDashboardPage() {
                     </p>
                   </div>
                 </div>
-                <p className="text-lg font-bold text-cloudera-orange-dark">£{t.balance}</p>
+                <div className="flex gap-4">
+                  <p className="w-20 text-right text-lg font-bold text-cloudera-orange-dark">
+                    {formatMoney(t.balance)}
+                  </p>
+                  {game.status !== "FINISHED" && (
+                    <div className="w-24 text-right">
+                      <p
+                        className={`text-lg font-bold ${
+                          t.projectedBalance < 0 ? "text-red-600" : "text-cloudera-navy"
+                        }`}
+                      >
+                        {formatMoney(t.projectedBalance)}
+                      </p>
+                      <p className="text-[11px] font-medium text-cloudera-gray">
+                        {t.unvisitedCount === 0
+                          ? "all visited"
+                          : `${t.unvisitedCount} missed · -£${t.endPenalty}`}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </li>
             ))}
           </ol>
