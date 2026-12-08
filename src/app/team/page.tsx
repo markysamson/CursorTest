@@ -14,6 +14,13 @@ import { landmarkImageProxyUrl } from "@/lib/landmark-image-url";
 import { COLOR_GROUP_STYLES } from "@/lib/locations-data";
 import { PropertyColorBar, PropertyColorChip } from "@/components/PropertyColor";
 import { CheckInOutcome, type CheckInOutcomeData } from "@/components/team/CheckInOutcome";
+import {
+  VisitStatusBadge,
+  VisitSummary,
+  visitDetail,
+  visitRowClasses,
+  type VisitStatus,
+} from "@/components/team/VisitStatus";
 import { resizeImageForUpload } from "@/lib/client-image";
 import type { MapPropertyMarker, MapTeamMarker } from "@/lib/map-types";
 
@@ -34,6 +41,8 @@ type LocationState = {
   ownedByYou: boolean;
   alreadyCompleted: boolean;
   passedBefore: boolean;
+  visitStatus: VisitStatus;
+  visitAmount: number | null;
   hasHotel: boolean;
   hotelCost: number;
   canBuyHotel: boolean;
@@ -601,18 +610,16 @@ export default function TeamAppPage() {
         <h2 className="section-heading mb-2">
           {game.boardSetLabel} board ({locations.length} properties)
         </h2>
+        <VisitSummary statuses={locations.map((l) => l.visitStatus)} />
         <ul className="space-y-2">
           {locations.map((loc) => {
-            const isMine = loc.ownedByYou;
             return (
               <li
                 key={loc.id}
                 className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-sm ${
                   loc.inRange
                     ? "border-cloudera-orange-dark/40 bg-cloudera-orange-soft"
-                    : isMine
-                      ? "border-cloudera-blue/40 bg-cloudera-blue-soft"
-                      : "border-cloudera-border bg-cloudera-muted/50"
+                    : visitRowClasses(loc.visitStatus)
                 }`}
               >
                 <button
@@ -633,22 +640,14 @@ export default function TeamAppPage() {
                       Price £{loc.price} · Rent £{loc.rentDue}
                       {loc.hasHotel ? " · Hotel" : ""}
                     </p>
-                    <p className="text-xs font-medium text-cloudera-gray">
-                      {loc.alreadyCompleted
-                        ? "Checked in"
-                        : isMine
-                          ? "Owned"
-                          : loc.passedBefore
-                            ? "Passed"
-                            : "Unowned"}
-                      {loc.distanceM != null && ` · ${loc.distanceM}m`}
+                    <p className="text-xs font-semibold text-cloudera-navy">
+                      {visitDetail(loc.visitStatus, loc.visitAmount)}
+                      {loc.distanceM != null && (
+                        <span className="font-medium text-cloudera-gray"> · {loc.distanceM}m</span>
+                      )}
                     </p>
                   </div>
-                  {isMine && (
-                    <span className="shrink-0 rounded-full bg-cloudera-blue-soft px-2 py-0.5 text-[10px] font-bold uppercase text-cloudera-navy">
-                      Owned
-                    </span>
-                  )}
+                  <VisitStatusBadge status={loc.visitStatus} />
                 </button>
               </li>
             );

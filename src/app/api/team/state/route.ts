@@ -48,7 +48,8 @@ export async function GET(request: Request) {
         teamId: session.teamId,
         visitType: { in: ["PURCHASE", "RENT"] },
       },
-      select: { locationId: true },
+      select: { locationId: true, visitType: true, amount: true },
+      orderBy: { createdAt: "asc" },
     }),
     prisma.visit.findMany({
       where: { gameId: session.gameId, teamId: session.teamId, visitType: "PASS" },
@@ -63,6 +64,9 @@ export async function GET(request: Request) {
 
   const completedLocationIds = new Set(completedCheckIns.map((v) => v.locationId));
   const passedLocationIds = new Set(passedVisits.map((v) => v.locationId));
+  const paidByLocation = new Map(
+    completedCheckIns.map((v) => [v.locationId, { type: v.visitType, amount: v.amount }]),
+  );
 
   if (!team) {
     return NextResponse.json({ error: "Session invalid" }, { status: 401 });
@@ -108,6 +112,21 @@ export async function GET(request: Request) {
 
     const alreadyCompleted = completedLocationIds.has(loc.id);
 
+    // What this team did here, for the property list. Owned beats rented beats passed,
+    // because a team can pass first and come back to buy or pay rent.
+    const paid = paidByLocation.get(loc.id);
+    let visitStatus: "bought" | "rented" | "passed" | "none" = "none";
+    let visitAmount: number | null = null;
+    if (ownedByYou) {
+      visitStatus = "bought";
+      visitAmount = paid?.type === "PURCHASE" ? paid.amount : null;
+    } else if (paid?.type === "RENT") {
+      visitStatus = "rented";
+      visitAmount = paid.amount;
+    } else if (passedLocationIds.has(loc.id)) {
+      visitStatus = "passed";
+    }
+
     let action: "checkin" | "none" = "none";
     if (game.status === "ACTIVE" && inRange && !alreadyCompleted && !ownedByYou) {
       action = "checkin";
@@ -135,6 +154,8 @@ export async function GET(request: Request) {
       action,
       alreadyCompleted,
       passedBefore: passedLocationIds.has(loc.id),
+      visitStatus,
+      visitAmount,
       /** For server-side logic only; never show rival names in UI */
       _rivalOccupied: ownedByOther,
     };
